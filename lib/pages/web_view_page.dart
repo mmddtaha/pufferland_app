@@ -10,35 +10,60 @@ class WebViewPage extends StatefulWidget {
 
 class _WebViewPageState extends State<WebViewPage> {
 
+  //loading system
   bool isLoading = true;
   double progress = 0;
 
+  //back button system
+  InAppWebViewController? webViewController;
+  bool canGoBack = false;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          InAppWebView(
-            initialUrlRequest: URLRequest(
-                url: WebUri("https://pufferland.ir")
+    return PopScope(
+      canPop: !canGoBack,
+      onPopInvokedWithResult: (didPop, result) async{
+        if(!didPop && canGoBack){
+          await webViewController?.goBack();
+        }
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            InAppWebView(
+              initialUrlRequest: URLRequest(
+                  url: WebUri("https://pufferland.ir")
+              ),
+              onLoadStart: (controller, url) {
+                setState(() {
+                  isLoading = true;
+                });
+              },
+              onLoadStop: (controller, url) {
+                setState(() {
+                  isLoading = false;
+                });
+              },
+              onWebViewCreated: (controller) {
+                webViewController = controller;
+              },
+              onUpdateVisitedHistory: (controller, url, isReload) async{
+                final result = await controller.canGoBack();
+
+                if(mounted){
+                  setState(() {
+                    canGoBack = result;
+                  });
+                }
+              },
             ),
-            onLoadStart: (controller, url) {
-              setState(() {
-                isLoading = true;
-              });
-            },
-            onLoadStop: (controller, url) {
-              setState(() {
-                isLoading = false;
-              });
-            },
-          ),
-          if(isLoading)
-            const Center(
-              child: CircularProgressIndicator(),
-            )
-        ],
-      )
+            if(isLoading)
+              const Center(
+                child: CircularProgressIndicator(),
+              )
+          ],
+        )
+      ),
     );
   }
 }
