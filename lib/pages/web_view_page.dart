@@ -9,14 +9,36 @@ class WebViewPage extends StatefulWidget {
 }
 
 class _WebViewPageState extends State<WebViewPage> {
+
+  bool isLoading = true;
+  double progress = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: InAppWebView(
-        initialUrlRequest: URLRequest(
-          url: WebUri("https://pufferland.ir")
-        ),
-      ),
+      body: Stack(
+        children: [
+          InAppWebView(
+            initialUrlRequest: URLRequest(
+                url: WebUri("https://pufferland.ir")
+            ),
+            onLoadStart: (controller, url) {
+              setState(() {
+                isLoading = true;
+              });
+            },
+            onLoadStop: (controller, url) {
+              setState(() {
+                isLoading = false;
+              });
+            },
+          ),
+          if(isLoading)
+            const Center(
+              child: CircularProgressIndicator(),
+            )
+        ],
+      )
     );
   }
 }
