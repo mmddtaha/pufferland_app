@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pufferland_app/pages/web_view_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -9,20 +10,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: const MyHomePage(),
+      home: const WebViewPage(),
     );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key});
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold();
   }
 }
