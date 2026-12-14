@@ -10,6 +10,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: Colors.black,
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFF00B8D9),
+          secondary: Color(0xFF35D5E8),
+          surface: Color(0xFF121212)
+        )
+      ),
       home: SafeArea(child: const WebViewPage()),
     );
   }

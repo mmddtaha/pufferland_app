@@ -1,5 +1,6 @@
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pufferland_app/widgets/web_view_error.dart';
 
 class WebViewPage extends StatefulWidget {
   const WebViewPage({super.key});
@@ -18,6 +19,9 @@ class _WebViewPageState extends State<WebViewPage> {
   InAppWebViewController? webViewController;
   bool canGoBack = false;
 
+  //error handler system
+  bool hasError = false;
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -30,33 +34,55 @@ class _WebViewPageState extends State<WebViewPage> {
       child: Scaffold(
         body: Stack(
           children: [
-            InAppWebView(
-              initialUrlRequest: URLRequest(
-                  url: WebUri("https://pufferland.ir")
-              ),
-              onLoadStart: (controller, url) {
-                setState(() {
-                  isLoading = true;
-                });
-              },
-              onLoadStop: (controller, url) {
-                setState(() {
-                  isLoading = false;
-                });
-              },
-              onWebViewCreated: (controller) {
-                webViewController = controller;
-              },
-              onUpdateVisitedHistory: (controller, url, isReload) async{
-                final result = await controller.canGoBack();
-
-                if(mounted){
+            if(hasError)
+              WebViewError(
+                title: "ارتباط برقرار نشد",
+                message: "لطفا اتصال اینترنت خود را بررسی کنید",
+                onRetry: () {
                   setState(() {
-                    canGoBack = result;
+                    hasError = false;
+                    isLoading = true;
                   });
-                }
-              },
-            ),
+                  webViewController?.reload();
+                },
+              )
+            else
+              InAppWebView(
+                initialUrlRequest: URLRequest(
+                    url: WebUri("https://pufferland.ir")
+                ),
+                onLoadStart: (controller, url) {
+                  setState(() {
+                    isLoading = true;
+                    hasError = false;
+                  });
+                },
+                onLoadStop: (controller, url) {
+                  setState(() {
+                    isLoading = false;
+                  });
+                },
+                onWebViewCreated: (controller) {
+                  webViewController = controller;
+                },
+                onUpdateVisitedHistory: (controller, url, isReload) async{
+                  final result = await controller.canGoBack();
+
+                  if(mounted){
+                    setState(() {
+                      canGoBack = result;
+                    });
+                  }
+                },
+                onReceivedError: (controller, request, error) {
+                  if(request.isForMainFrame?? false){
+                    setState(() {
+                      hasError = true;
+                      isLoading = false;
+                    });
+                  }
+                },
+              ),
             if(isLoading)
               const Center(
                 child: CircularProgressIndicator(),
